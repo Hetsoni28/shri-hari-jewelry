@@ -234,6 +234,22 @@ html[data-welcome='seen'] .sh-welcome {
   display: none;
 }
 
+/* Welcome — sizing. --H is one unit that drives the whole shop front, chosen so the full
+   gate (signboard, toran, doors, step and both diyas) always fits the screen: 84% of the
+   height, or the width minus a margin, whichever is smaller. Older phone browsers don't
+   know `svh`, so they get the `vh` version first; newer ones use the small viewport
+   height, which stays clear of the browser's address bar. */
+.sh-welcome {
+  --sh-vh: 100vh;
+  --H: min(84vh, calc((100vw - 28px) / 0.8), 820px);
+}
+@supports (height: 1svh) {
+  .sh-welcome {
+    --sh-vh: 100svh;
+    --H: min(84svh, calc((100vw - 28px) / 0.8), 820px);
+  }
+}
+
 /* Welcome — the little lives of the shop front: uneven flame, breathing glow,
    a toran stirring in the evening air, a seam of light that never quite holds still */
 @keyframes sh-flame {

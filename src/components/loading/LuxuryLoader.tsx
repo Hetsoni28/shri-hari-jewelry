@@ -387,8 +387,8 @@ export default function LuxuryLoader() {
     <motion.div
       className="sh-welcome fixed inset-0 z-[9999] select-none overflow-hidden"
       style={{
-        // One unit drives the whole set so it scales cleanly from phones to wide screens
-        ['--H' as string]: 'min(84svh, calc((100vw - 28px) / 0.8), 820px)',
+        // --H (one unit for the whole set) and --sh-vh are defined in globals.css, with a
+        // fallback for browsers that do not know the svh unit
         background: '#FFFFFF',
         cursor: opened ? 'default' : 'pointer',
         pointerEvents: entering ? 'none' : 'auto',
@@ -443,7 +443,7 @@ export default function LuxuryLoader() {
         />
 
         {/* The shop front */}
-        <div className="absolute inset-0 flex items-end justify-center" style={{ paddingBottom: 'calc((100svh - var(--H)) / 2)' }}>
+        <div className="absolute inset-0 flex items-end justify-center" style={{ paddingBottom: 'calc((var(--sh-vh) - var(--H)) / 2)' }}>
           <div className="relative flex flex-col items-center" style={{ width: 'calc(var(--H) * 0.66)' }}>
             <div className="relative flex w-full flex-col items-center">
               {/* Carved signboard */}
@@ -684,7 +684,7 @@ export default function LuxuryLoader() {
       {/* Invitation */}
       <motion.p
         className="pointer-events-none absolute inset-x-0 text-center font-label text-[10px] font-semibold uppercase tracking-[0.34em] text-[#8A6D25] sm:text-[11px]"
-        style={{ bottom: 'max(14px, calc((100svh - var(--H)) / 2 - 34px))' }}
+        style={{ bottom: 'max(14px, calc((var(--sh-vh) - var(--H)) / 2 - 34px))' }}
         initial={{ opacity: 0 }}
         animate={{ opacity: opened ? 0 : 1 }}
         transition={{ delay: opened ? 0 : 1.8, duration: opened ? 0.3 : 0.8 }}
