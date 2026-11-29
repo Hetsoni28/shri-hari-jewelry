@@ -241,7 +241,7 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
                           fit={item.fit}
                           ratio={item.ratio}
                           alt={item.alt || `${item.name} — ${label(item.category)}`}
-                          priority={current === 0}
+                          priority
                           sizes="(min-width: 1024px) 420px, 90vw"
                         />
                       </motion.div>

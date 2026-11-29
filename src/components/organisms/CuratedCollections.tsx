@@ -75,7 +75,8 @@ export default function CuratedCollections({ products }: { products: any[] }) {
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
                 sizes="(max-width: 768px) 100vw, 50vw"
-                priority={collection.id === 1}
+                loading={collection.id === 1 ? "eager" : undefined}
+                fetchPriority={collection.id === 1 ? "high" : undefined}
               />
 
               {/* Bottom text */}
