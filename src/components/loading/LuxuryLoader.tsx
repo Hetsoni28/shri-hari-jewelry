@@ -121,38 +121,49 @@ const LEAF_ART = svgUrl(
     rosette +
     panel('M40 740 H260 V950 H40 Z', 'M54 754 H246 V936 H54 Z') +
     studs +
-    // Meeting stile: a brass strip where the two leaves close
-    '<rect x="293" width="7" height="1000" fill="url(#strip)"/>' +
-    // Knocker plate (the ring itself is a separate layer so it can swing)
-    '<circle cx="274.5" cy="582" r="15" fill="rgba(0,0,0,.45)"/><circle cx="273" cy="580" r="14" fill="url(#brass)"/>' +
-    '<circle cx="270" cy="577" r="4" fill="#FFF4CF" opacity=".6"/>',
-  'preserveAspectRatio="none"',
+    // A brass strip down the edge of every panel (and where the two doors meet)
+    '<rect x="293" width="7" height="1000" fill="url(#strip)"/>',
+  // a real size gives the panel its shape, so the door can repeat it as whole panels
+  'width="300" height="1000" preserveAspectRatio="none"',
 )
 
-// The ring knocker (kadi), hung from the plate at (273, 580) of the leaf.
-// Its box spans leaf x 243–303, y 570–642, so the plate sits at 50% / 13.9% of it.
+// The knocker (kadi) at the inner edge of each door: a plate and a ring that swings.
+// Both share one box spanning panel x 243–303, y 566–644 (plate centre at 50% / 17.9%).
+const PLATE_ART = svgUrl(
+  '243 566 60 78',
+  '<circle cx="274.5" cy="582" r="15" fill="rgba(0,0,0,.45)"/><circle cx="273" cy="580" r="14" fill="url(#brass)"/>' +
+    '<circle cx="270" cy="577" r="4" fill="#FFF4CF" opacity=".6"/>',
+)
 const RING_ART = svgUrl(
-  '243 570 60 72',
+  '243 566 60 78',
   '<circle cx="274.5" cy="616" r="22" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="6"/>' +
     '<circle cx="273" cy="614" r="22" fill="none" stroke="url(#brass)" stroke-width="5.5"/>',
-  'preserveAspectRatio="none"',
 )
 
+/**
+ * One door (drawn as the LEFT door; the right is mirrored). On a wide screen a door is
+ * wider than one panel of art, so the panel repeats — `round` fits a whole number of
+ * panels — the way a wide haveli gate is built from several leaves. The knocker sits at
+ * the inner edge, sized from the door height so it matches the panels.
+ */
 function DoorLeaf({ knock }: { knock: boolean }) {
+  const box = {
+    right: 0,
+    top: '56.6%',
+    width: 'calc(var(--leafH) * 0.06)',
+    height: '7.8%',
+    backgroundSize: '100% 100%',
+  } as const
   return (
-    <div className="absolute inset-0" style={{ backgroundImage: LEAF_ART, backgroundSize: '100% 100%' }}>
+    <div
+      className="absolute inset-0"
+      style={{ backgroundImage: LEAF_ART, backgroundSize: 'auto 100%', backgroundRepeat: 'round no-repeat' }}
+    >
+      <span aria-hidden="true" className="absolute" style={{ ...box, backgroundImage: PLATE_ART }} />
       <motion.span
         aria-hidden="true"
         className="absolute"
-        style={{
-          left: '81%',
-          top: '57%',
-          width: '20%',
-          height: '7.2%',
-          backgroundImage: RING_ART,
-          backgroundSize: '100% 100%',
-          transformOrigin: '50% 13.9%',
-        }}
+        style={{ ...box, backgroundImage: RING_ART, transformOrigin: '50% 17.9%' }}
         animate={knock ? { rotate: [0, -24, 9, -4, 0] } : { rotate: 0 }}
         transition={{ duration: 0.42, ease: 'easeOut' }}
       />
@@ -402,289 +413,241 @@ export default function LuxuryLoader() {
       transition={entering ? { duration: WALK_S + 0.4, times: [0, 0.68, 1], ease: 'easeOut' } : { duration: 0 }}
       onAnimationComplete={() => entering && finish()}
     >
-      {/* Everything that is "the street at dusk" — scaled as one when we walk in */}
+      {/* The shop front fills the screen — scaled as one when we walk in */}
       <motion.div
-        className="absolute inset-0"
+        className="absolute inset-0 flex flex-col"
         style={{ transformOrigin: origin, willChange: entering ? 'transform' : 'auto' }}
         initial={false}
         animate={entering ? { scale: 6 } : { scale: 1 }}
         transition={entering ? { duration: WALK_S, ease: WALK_IN } : { duration: 0 }}
       >
-        {/* Wall: plaster in the dark, a vignette, and the faint warmth of the doorway */}
+        {/* Carved signboard across the full width */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0"
+          className="relative z-20 flex w-full shrink-0 flex-col items-center justify-center"
           style={{
-            background:
-              'radial-gradient(ellipse 60% 70% at 50% 58%, #F7F5FA 0%, #FBFAFD 45%, #FFFFFF 80%), #FFFFFF',
+            height: 'var(--sign)',
+            background: 'linear-gradient(180deg, #3E2830 0%, #2C1B21 55%, #21141A 100%)',
+            boxShadow: '0 10px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,214,160,0.12)',
+            borderBottom: '1px solid rgba(214,178,92,0.55)',
           }}
-        />
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-[3%] bottom-[7px] h-[7px]"
+            style={{
+              backgroundImage: 'radial-gradient(circle at center, #E2BE62 0 2.2px, #6B4A16 2.6px, transparent 3px)',
+              backgroundSize: '15px 7px',
+              backgroundRepeat: 'repeat-x',
+              backgroundPosition: 'center',
+            }}
+          />
+          <span className="overflow-hidden px-2" style={{ paddingTop: '0.2em', paddingBottom: '0.1em' }}>
+            <motion.span
+              className="block font-bold leading-[1.35]"
+              style={{
+                fontSize: 'min(calc(var(--sign) * 0.38), 7.6vw)',
+                backgroundImage: 'linear-gradient(100deg, #B98C2E 0%, #E9CD7E 35%, #FFF1C2 50%, #E9CD7E 65%, #B98C2E 100%)',
+                backgroundSize: '240% 100%',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+              }}
+              initial={{ y: '110%', backgroundPosition: '100% 0%' }}
+              animate={{ y: '0%', backgroundPosition: '0% 0%' }}
+              transition={{ y: at(0.7, 1), backgroundPosition: at(1.5, 1.6, [0.45, 0, 0.25, 1]) }}
+            >
+              શ્રી હરિ જ્વેલર્સ
+            </motion.span>
+          </span>
+          <motion.span
+            className="mb-[12px] font-label font-semibold uppercase text-[#C9A74D]"
+            style={{ fontSize: 'clamp(8px, calc(var(--sign) * 0.09), 12px)', letterSpacing: '0.38em' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.85 }}
+            transition={at(1.2, 1)}
+          >
+            Padrawala · Est. 2001
+          </motion.span>
+        </div>
+
+        {/* Door frame: carved posts either side of the doorway */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-[0.07]"
+          className="relative min-h-0 flex-1"
           style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, rgba(128,105,191,0.55) 0 1px, transparent 1px 64px), repeating-linear-gradient(90deg, rgba(128,105,191,0.4) 0 1px, transparent 1px 128px)',
-            maskImage: 'radial-gradient(ellipse 55% 60% at 50% 60%, black, transparent 75%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 55% 60% at 50% 60%, black, transparent 75%)',
+            paddingLeft: 'var(--post)',
+            paddingRight: 'var(--post)',
+            background: 'linear-gradient(90deg, #1E1217 0%, #34212A 1.5%, #2A1A21 50%, #34212A 98.5%, #1E1217 100%)',
           }}
-        />
+        >
+          {/* Toran: marigold swags repeated across the whole doorway */}
+          <motion.div
+            aria-hidden="true"
+            className="sh-toran pointer-events-none absolute inset-x-0 top-0 z-30"
+            initial={{ y: -14, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={at(0.9, 1.1)}
+          >
+            <div
+              style={{
+                height: 'var(--toran)',
+                backgroundImage: `url("${TORAN_ART}")`,
+                backgroundSize: 'auto 100%',
+                // swags repeat outward from the centre, running on past the posts like a real toran
+                backgroundRepeat: 'repeat-x',
+                backgroundPosition: 'center top',
+              }}
+            />
+          </motion.div>
 
-        {/* Light pouring out of the open doorway onto the wall */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: 'radial-gradient(ellipse 42% 55% at 50% 56%, rgba(232,199,102,0.30) 0%, rgba(201,167,77,0.10) 40%, transparent 70%)',
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: opened ? 1 : 0 }}
-          transition={at(opened ? 0.5 : 0, 1.6)}
-        />
-
-        {/* The shop front */}
-        <div className="absolute inset-0 flex items-end justify-center" style={{ paddingBottom: 'calc((var(--sh-vh) - var(--H)) / 2)' }}>
-          <div className="relative flex flex-col items-center" style={{ width: 'calc(var(--H) * 0.66)' }}>
-            <div className="relative flex w-full flex-col items-center">
-              {/* Carved signboard */}
-              <div
-                className="relative z-20 flex w-full flex-col items-center justify-center"
+          <div
+            ref={openingRef}
+            className="relative h-full w-full overflow-hidden"
+            style={{ perspective: 'calc(var(--sh-vh) * 3)', boxShadow: 'inset 0 0 0 1px rgba(214,178,92,0.4)' }}
+          >
+            {/* What waits inside: warm light and the welcome */}
+            <div
+              className="absolute inset-0 flex flex-col items-center justify-center text-center"
+              style={{ background: 'radial-gradient(ellipse 70% 70% at 50% 50%, #FFF8E8 0%, #F8E6B4 36%, #DDBA66 72%, #93692A 100%)' }}
+            >
+              {/* Depth inside the shop: light falling from above, a floor meeting the wall */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0"
                 style={{
-                  height: 'calc(var(--H) * 0.14)',
-                  background: 'linear-gradient(180deg, #3E2830 0%, #2C1B21 55%, #21141A 100%)',
-                  boxShadow: '0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,214,160,0.12)',
-                  borderTop: '1px solid rgba(214,178,92,0.55)',
-                  borderBottom: '1px solid rgba(214,178,92,0.55)',
+                  background:
+                    'repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 34px, rgba(255,252,240,0.26) 34px 46px, rgba(255,255,255,0) 46px 90px)',
+                  maskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 45%, transparent 70%)',
+                  WebkitMaskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 45%, transparent 70%)',
                 }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[24%]"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(140,100,32,0.28) 0%, rgba(120,82,24,0.12) 40%, rgba(255,240,200,0.1) 100%)',
+                  borderTop: '1px solid rgba(140,100,32,0.35)',
+                }}
+              />
+              <motion.div
+                className="relative flex flex-col items-center px-3"
+                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                animate={
+                  entering
+                    ? { opacity: 0, y: 0, scale: 1 }
+                    : opened
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0, y: 18, scale: 0.96 }
+                }
+                transition={entering ? { duration: 0.3 } : at(opened ? 0.95 : 0, 1.1)}
               >
                 <span
+                  className="block font-bold leading-[1.45] text-[#231B36]"
+                  style={{ fontSize: 'min(calc(var(--H) * 0.11), 22vw)' }}
+                >
+                  પધારો
+                </span>
+                <span aria-hidden="true" className="my-2 block h-px w-14 bg-[#8A6420]/60" />
+                <span
+                  className="block font-label font-semibold uppercase text-[#4A3714]"
+                  style={{ fontSize: 'clamp(10px, calc(var(--H) * 0.016), 14px)', letterSpacing: '0.3em' }}
+                >
+                  Welcome, come in
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Line of light between the closed doors */}
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-1/2 z-30 w-[3px] -translate-x-1/2"
+              style={{ willChange: 'opacity' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: opened ? 0 : 1 }}
+              transition={at(opened ? 0.35 : 1.3, opened ? 0.4 : 1.2)}
+            >
+              <span
+                className="sh-seam-inner absolute inset-0"
+                style={{
+                  background: 'linear-gradient(180deg, transparent 0%, #FFE2A0 12%, #FFF3CF 50%, #FFE2A0 88%, transparent 100%)',
+                  boxShadow: '0 0 14px 3px rgba(255,200,110,0.55), 0 0 40px 8px rgba(255,180,80,0.25)',
+                }}
+              />
+            </motion.span>
+
+            {/* The two doors */}
+            {(['left', 'right'] as const).map((side) => (
+              <motion.div
+                key={side}
+                className="absolute inset-y-0 z-20 w-1/2"
+                style={{
+                  [side]: 0,
+                  transformOrigin: side === 'left' ? 'left center' : 'right center',
+                  boxShadow: '0 0 30px rgba(0,0,0,0.5)',
+                  willChange: 'transform',
+                }}
+                initial={{ rotateY: 0 }}
+                // Shop doors open inward and fold back against the inner walls, clearing the doorway
+                animate={{ rotateY: opened ? (side === 'left' ? 96 : -96) : 0 }}
+                transition={opened ? { delay: 0.45, duration: 1.7, ease: SWING } : { duration: 0 }}
+              >
+                <div className="absolute inset-0" style={{ transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
+                  <DoorLeaf knock={opened} />
+                </div>
+                {/* diya light warming the lower part of the doors */}
+                <span
                   aria-hidden="true"
-                  className="absolute inset-x-[4%] bottom-[7px] h-[7px]"
+                  className="pointer-events-none absolute inset-0"
                   style={{
-                    backgroundImage: 'radial-gradient(circle at center, #E2BE62 0 2.2px, #6B4A16 2.6px, transparent 3px)',
-                    backgroundSize: '15px 7px',
-                    backgroundRepeat: 'repeat-x',
-                    backgroundPosition: 'center',
+                    background: `radial-gradient(ellipse 70% 40% at ${side === 'left' ? '0%' : '100%'} 100%, rgba(255,170,80,0.22), transparent 70%)`,
                   }}
                 />
-                <span className="overflow-hidden px-2" style={{ paddingTop: '0.2em', paddingBottom: '0.1em' }}>
-                  <motion.span
-                    className="block font-bold leading-[1.35]"
-                    style={{
-                      fontSize: 'calc(var(--H) * 0.05)',
-                      backgroundImage: 'linear-gradient(100deg, #B98C2E 0%, #E9CD7E 35%, #FFF1C2 50%, #E9CD7E 65%, #B98C2E 100%)',
-                      backgroundSize: '240% 100%',
-                      WebkitBackgroundClip: 'text',
-                      backgroundClip: 'text',
-                      color: 'transparent',
-                    }}
-                    initial={{ y: '110%', backgroundPosition: '100% 0%' }}
-                    animate={{ y: '0%', backgroundPosition: '0% 0%' }}
-                    transition={{ y: at(0.7, 1), backgroundPosition: at(1.5, 1.6, [0.45, 0, 0.25, 1]) }}
-                  >
-                    શ્રી હરિ જ્વેલર્સ
-                  </motion.span>
-                </span>
-                <motion.span
-                  className="mb-[10px] font-label font-semibold uppercase text-[#C9A74D]"
-                  style={{ fontSize: 'max(8px, calc(var(--H) * 0.0125))', letterSpacing: '0.38em' }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.85 }}
-                  transition={at(1.2, 1)}
-                >
-                  Padrawala · Est. 2001
-                </motion.span>
-              </div>
-
-              {/* Door frame + doorway */}
-              <div
-                className="relative w-[88%]"
-                style={{
-                  height: 'calc(var(--H) * 0.80)',
-                  padding: 'calc(var(--H) * 0.026)',
-                  paddingTop: 'calc(var(--H) * 0.018)',
-                  background: 'linear-gradient(90deg, #1E1217 0%, #34212A 12%, #2A1A21 50%, #34212A 88%, #1E1217 100%)',
-                  boxShadow: 'inset 0 0 0 1px rgba(214,178,92,0.32), 0 30px 60px rgba(35,27,54,0.28)',
-                }}
-              >
-                {/* Toran hangs from the signboard over the doors */}
+                {/* the door darkens as it turns away from the street */}
                 <motion.div
-                  className="sh-toran pointer-events-none absolute -top-[2px] left-[-3%] z-30 w-[106%]"
-                  initial={{ y: -14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={at(0.9, 1.1)}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- decorative inline SVG art, not a photo */}
-                  <img src={TORAN_ART} alt="" className="block h-auto w-full" draggable={false} />
-                </motion.div>
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-black"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: opened ? 0.45 : 0 }}
+                  transition={opened ? { delay: 0.45, duration: 1.7, ease: SWING } : { duration: 0 }}
+                />
+              </motion.div>
+            ))}
+          </div>
 
-                <div
-                  ref={openingRef}
-                  className="relative h-full w-full overflow-hidden"
-                  style={{ perspective: 'calc(var(--H) * 1.6)', boxShadow: 'inset 0 0 0 1px rgba(214,178,92,0.4)' }}
-                >
-                  {/* What waits inside: warm light and the welcome */}
-                  <div
-                    className="absolute inset-0 flex flex-col items-center justify-center text-center"
-                    style={{ background: 'radial-gradient(ellipse 85% 70% at 50% 50%, #FFF8E8 0%, #F8E6B4 36%, #DDBA66 70%, #93692A 100%)' }}
-                  >
-                    {/* Depth inside the shop: light falling from above, a floor meeting the wall */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          'repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 22px, rgba(255,252,240,0.28) 22px 30px, rgba(255,255,255,0) 30px 58px)',
-                        maskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 45%, transparent 70%)',
-                        WebkitMaskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 45%, transparent 70%)',
-                      }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[24%]"
-                      style={{
-                        background: 'linear-gradient(180deg, rgba(140,100,32,0.28) 0%, rgba(120,82,24,0.12) 40%, rgba(255,240,200,0.1) 100%)',
-                        borderTop: '1px solid rgba(140,100,32,0.35)',
-                      }}
-                    />
-                    <motion.div
-                      className="relative flex flex-col items-center px-3"
-                      initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                      animate={
-                        entering
-                          ? { opacity: 0, y: 0, scale: 1 }
-                          : opened
-                            ? { opacity: 1, y: 0, scale: 1 }
-                            : { opacity: 0, y: 18, scale: 0.96 }
-                      }
-                      transition={entering ? { duration: 0.3 } : at(opened ? 0.95 : 0, 1.1)}
-                    >
-                      <span
-                        className="block font-bold leading-[1.45] text-[#231B36]"
-                        style={{ fontSize: 'calc(var(--H) * 0.085)' }}
-                      >
-                        પધારો
-                      </span>
-                      <span aria-hidden="true" className="my-2 block h-px w-12 bg-[#8A6420]/60" />
-                      <span
-                        className="block font-label font-semibold uppercase text-[#4A3714]"
-                        style={{ fontSize: 'max(9px, calc(var(--H) * 0.0145))', letterSpacing: '0.3em' }}
-                      >
-                        Welcome, come in
-                      </span>
-                    </motion.div>
-                  </div>
-
-                  {/* Line of light between the closed leaves */}
-                  <motion.span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-1/2 z-30 w-[3px] -translate-x-1/2"
-                    style={{ willChange: 'opacity' }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: opened ? 0 : 1 }}
-                    transition={at(opened ? 0.35 : 1.3, opened ? 0.4 : 1.2)}
-                  >
-                    <span
-                      className="sh-seam-inner absolute inset-0"
-                      style={{
-                        background: 'linear-gradient(180deg, transparent 0%, #FFE2A0 12%, #FFF3CF 50%, #FFE2A0 88%, transparent 100%)',
-                        boxShadow: '0 0 14px 3px rgba(255,200,110,0.55), 0 0 40px 8px rgba(255,180,80,0.25)',
-                      }}
-                    />
-                  </motion.span>
-
-                  {/* The two leaves */}
-                  {(['left', 'right'] as const).map((side) => (
-                    <motion.div
-                      key={side}
-                      className="absolute inset-y-0 z-20 w-1/2"
-                      style={{
-                        [side]: 0,
-                        transformOrigin: side === 'left' ? 'left center' : 'right center',
-                        boxShadow: '0 0 30px rgba(0,0,0,0.5)',
-                        willChange: 'transform',
-                      }}
-                      initial={{ rotateY: 0 }}
-                      // Shop doors open inward, coming to rest against the inner walls
-                      animate={{ rotateY: opened ? (side === 'left' ? 84 : -84) : 0 }}
-                      transition={opened ? { delay: 0.45, duration: 1.7, ease: SWING } : { duration: 0 }}
-                    >
-                      <div className="absolute inset-0" style={{ transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
-                        <DoorLeaf knock={opened} />
-                      </div>
-                      {/* diya light warming the lower half of the doors */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background: `radial-gradient(ellipse 90% 45% at ${side === 'left' ? '0%' : '100%'} 100%, rgba(255,170,80,0.22), transparent 70%)`,
-                        }}
-                      />
-                      {/* the leaf darkens as it turns away from the street */}
-                      <motion.div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-black"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: opened ? 0.45 : 0 }}
-                        transition={opened ? { delay: 0.45, duration: 1.7, ease: SWING } : { duration: 0 }}
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Stone threshold */}
-              <div
-                className="relative z-10 w-full"
-                style={{
-                  height: 'calc(var(--H) * 0.035)',
-                  background: 'linear-gradient(180deg, #EFEBF5 0%, #DDD6E8 45%, #C9C0D8 100%)',
-                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 30px rgba(35,27,54,0.18)',
-                }}
-              />
-              {/* The shop front rises out of the white page as the diyas catch. A fading
-                  veil (opacity only, cheap for the GPU) instead of a brightness filter. */}
-              <motion.span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 z-50 bg-[#FFFFFF]"
-                initial={{ opacity: 0.9 }}
-                animate={{ opacity: 0 }}
-                transition={at(0.15, 1.8)}
-              />
-            </div>
-
-            {/* Light spilling over the threshold and onto the street */}
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2"
-              style={{
-                width: 'calc(var(--H) * 1.4)',
-                height: 'calc(var(--H) * 0.22)',
-                clipPath: 'polygon(36% 0, 64% 0, 100% 100%, 0 100%)',
-                background: 'linear-gradient(180deg, rgba(232,199,102,0.34), rgba(201,167,77,0.06) 70%, transparent)',
-                transformOrigin: 'top center',
-              }}
-              initial={{ opacity: 0, scaleX: 0.2 }}
-              animate={opened ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0.2 }}
-              transition={at(opened ? 0.6 : 0, 1.5)}
-            />
-
-            {/* Diyas either side of the step */}
-            <div
-              className="pointer-events-none absolute left-1/2 z-30 flex w-[118%] -translate-x-1/2 justify-between"
-              style={{ bottom: 'calc(var(--H) * 0.012)' }}
-            >
-              <Diya delay={0.25} />
-              <Diya delay={0.5} flip />
-            </div>
+          {/* Diyas on the step, either side of the doorway */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-between"
+            style={{ paddingLeft: 'calc(var(--post) + 6px)', paddingRight: 'calc(var(--post) + 6px)', bottom: '-4px' }}
+          >
+            <Diya delay={0.25} />
+            <Diya delay={0.5} flip />
           </div>
         </div>
+
+        {/* Stone step */}
+        <div
+          className="relative z-10 w-full shrink-0"
+          style={{
+            height: 'var(--sill)',
+            background: 'linear-gradient(180deg, #EFEBF5 0%, #DDD6E8 45%, #C9C0D8 100%)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9)',
+          }}
+        />
+
+        {/* The shop front rises out of the white page as the diyas catch. A fading veil
+            (opacity only, cheap for the GPU) instead of a brightness filter. */}
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-50 bg-[#FFFFFF]"
+          initial={{ opacity: 0.9 }}
+          animate={{ opacity: 0 }}
+          transition={at(0.15, 1.8)}
+        />
       </motion.div>
 
-      {/* Invitation */}
+      {/* Invitation, on the doors */}
       <motion.p
-        className="pointer-events-none absolute inset-x-0 text-center font-label text-[10px] font-semibold uppercase tracking-[0.34em] text-[#8A6D25] sm:text-[11px]"
-        style={{ bottom: 'max(14px, calc((var(--sh-vh) - var(--H)) / 2 - 34px))' }}
+        className="pointer-events-none absolute inset-x-0 z-[60] text-center font-label text-[10px] font-semibold uppercase tracking-[0.34em] text-[#F1DDA0] sm:text-[11px]"
+        style={{ bottom: 'calc(var(--sill) + clamp(56px, 11vh, 110px))', textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}
         initial={{ opacity: 0 }}
         animate={{ opacity: opened ? 0 : 1 }}
         transition={{ delay: opened ? 0 : 1.8, duration: opened ? 0.3 : 0.8 }}
@@ -698,7 +661,7 @@ export default function LuxuryLoader() {
           e.stopPropagation()
           skip()
         }}
-        className="absolute right-4 top-4 min-h-[44px] px-4 font-label text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6B6577] transition-colors hover:text-[#231B36] focus-visible:text-[#231B36] sm:right-6 sm:top-5"
+        className="absolute right-2 top-2 z-[60] min-h-[44px] px-4 font-label text-[11px] font-semibold uppercase tracking-[0.26em] text-[#E9D49A]/75 transition-colors hover:text-[#FFF1C2] focus-visible:text-[#FFF1C2] sm:right-4 sm:top-3"
         initial={{ opacity: 0 }}
         animate={{ opacity: entering ? 0 : 1 }}
         transition={{ delay: entering ? 0 : 1, duration: 0.4 }}

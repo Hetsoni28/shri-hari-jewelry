@@ -234,19 +234,25 @@ html[data-welcome='seen'] .sh-welcome {
   display: none;
 }
 
-/* Welcome — sizing. --H is one unit that drives the whole shop front, chosen so the full
-   gate (signboard, toran, doors, step and both diyas) always fits the screen: 84% of the
-   height, or the width minus a margin, whichever is smaller. Older phone browsers don't
+/* Welcome — sizing. The shop front fills the whole screen: a signboard band on top, the
+   doors filling the rest edge to edge, a stone step below. Older phone browsers do not
    know `svh`, so they get the `vh` version first; newer ones use the small viewport
-   height, which stays clear of the browser's address bar. */
+   height, which stays clear of the address bar. */
 .sh-welcome {
   --sh-vh: 100vh;
-  --H: min(84vh, calc((100vw - 28px) / 0.8), 820px);
+  --sign: clamp(76px, 14vh, 150px); /* signboard band across the top */
+  --sill: clamp(12px, 2.4vh, 24px); /* stone step along the bottom */
+  --post: clamp(10px, 2vw, 30px); /* door-frame posts at the sides */
+  --toran: clamp(62px, 12vmin, 128px);
+  --leafH: calc(var(--sh-vh) - var(--sign) - var(--sill));
+  /* scale unit for text, diyas and glow: the screen height, kept modest on narrow phones */
+  --H: min(var(--sh-vh), 115vw);
 }
 @supports (height: 1svh) {
   .sh-welcome {
     --sh-vh: 100svh;
-    --H: min(84svh, calc((100vw - 28px) / 0.8), 820px);
+    --sign: clamp(76px, 14svh, 150px);
+    --sill: clamp(12px, 2.4svh, 24px);
   }
 }
 
