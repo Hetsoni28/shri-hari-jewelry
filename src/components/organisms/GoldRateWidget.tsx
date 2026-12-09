@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ASK_RATE_HREF, rateLabel, rateNote, useMetalRateState } from '@/hooks/useMetalRates';
 import { shopInfo } from '@/data/shopInfo';
@@ -17,6 +18,24 @@ import { shopInfo } from '@/data/shopInfo';
  */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+// On the home page the hero already shows today's rate, so the button waits until
+// the visitor has scrolled past the first screen (keeps the opening view clear)
+function usePastHero(active: boolean) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const check = () => setPast(window.scrollY > window.innerHeight * 0.7);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, [active]);
+  return !active || past;
+}
 
 const ROWS = [
   { key: 'gold22', label: 'Gold 22KT', purity: '916 · jewellery gold', trend: 'gold22', primary: true },
@@ -46,6 +65,8 @@ export default function GoldRateWidget() {
   const unavailable = status === 'unavailable';
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const onHome = usePathname() === '/';
+  const visible = usePastHero(onHome) || open;
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -83,9 +104,12 @@ export default function GoldRateWidget() {
         aria-expanded={open}
         aria-controls="rate-board"
         aria-label={rates ? `Today's rates: 22KT gold ${inr(rates.gold22)} per gram. Open the rate board` : "Today's gold rate — open to ask us"}
+        tabIndex={visible ? undefined : -1}
+        aria-hidden={visible ? undefined : true}
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 0.5, ease: EASE }}
+        animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        transition={{ delay: visible && !onHome ? 1.2 : 0, duration: 0.5, ease: EASE }}
+        style={{ pointerEvents: visible ? 'auto' : 'none' }}
         className="fixed bottom-[88px] right-4 z-50 flex items-center gap-2.5 border border-[#E4DCC8] bg-white/95 py-2.5 pl-3.5 pr-4 shadow-[0_14px_34px_-16px_rgba(28,23,38,0.45)] backdrop-blur transition-colors hover:border-[#C9A74D] sm:bottom-[100px] sm:right-6"
       >
         <span className="relative flex h-2 w-2" aria-hidden="true">
