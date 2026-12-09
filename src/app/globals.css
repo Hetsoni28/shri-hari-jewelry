@@ -305,6 +305,36 @@ html[data-welcome='seen'] .sh-welcome {
   to   { transform: scaleX(1); }
 }
 
+/* Home hero — the panel takes its tone from the photo on show and eases between pieces */
+@property --sh-tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2A1B16;
+}
+.sh-hero {
+  background-color: var(--sh-tone);
+  transition: --sh-tone 1.2s ease;
+}
+/* The photo melts into the panel: downwards on phones, to the left on desktop */
+.sh-hero-melt {
+  background: linear-gradient(to bottom, transparent 58%, color-mix(in srgb, var(--sh-tone) 70%, transparent) 84%, var(--sh-tone) 100%);
+}
+@media (min-width: 1024px) {
+  .sh-hero-melt {
+    background: linear-gradient(
+      to right,
+      var(--sh-tone) 0%,
+      color-mix(in srgb, var(--sh-tone) 98%, transparent) 6%,
+      color-mix(in srgb, var(--sh-tone) 92%, transparent) 13%,
+      color-mix(in srgb, var(--sh-tone) 78%, transparent) 21%,
+      color-mix(in srgb, var(--sh-tone) 56%, transparent) 30%,
+      color-mix(in srgb, var(--sh-tone) 32%, transparent) 39%,
+      color-mix(in srgb, var(--sh-tone) 13%, transparent) 48%,
+      transparent 58%
+    );
+  }
+}
+
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }

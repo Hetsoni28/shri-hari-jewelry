@@ -8,25 +8,42 @@ import { groq } from 'next-sanity';
 import { urlForImage } from '@/sanity/image';
 import { client } from '@/sanity/client';
 import { catalogProductsQuery } from '@/sanity/queries';
-import { bestFit, fitOf, frame } from '@/lib/framing';
+import { bestFit, frame } from '@/lib/framing';
 import { jsonLd, pageMeta, productAlt } from '@/lib/seo';
 import { jewelryStoreLd, websiteLd } from '@/lib/storeLd';
 import { categoryKey } from '@/lib/catalog';
 import { categoryPageFor } from '@/data/jewelleryCategories';
 
-// Up to 6 recent pieces per category; the hero picks the one whose photo best fits its arch
-const heroImagesQuery = groq`{
-  "necklaces":    *[_type=="product" && category=="Necklaces"    && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "earrings":     *[_type=="product" && category=="Earrings"     && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "rings":        *[_type=="product" && category=="Rings"        && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "bangles":      *[_type=="product" && category=="Bangles"      && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "mangalsutra":  *[_type=="product" && category=="Mangalsutra"  && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "mala":         *[_type=="product" && category=="Mala"         && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "pendants":     *[_type=="product" && category=="Pendants"     && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "bracelets":    *[_type=="product" && category=="Bracelets"    && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "sets":         *[_type=="product" && category=="Set"          && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
-  "bali":         *[_type=="product" && category=="Bali"         && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
+// Hero: wide photos on a dark background fill the hero edge to edge, with the
+// text on a panel toned from the photo itself. Sanity gives each image's size and
+// colour palette, so the choice is made from the data (no hand-picking needed).
+const heroPhotosQuery = groq`*[_type=="product" && defined(images[0].asset)] | order(_createdAt desc){
+  name, category, "slug": slug.current, "image": images[0],
+  "w": images[0].asset->metadata.dimensions.width,
+  "h": images[0].asset->metadata.dimensions.height,
+  "tone": images[0].asset->metadata.palette.dominant.background
 }`;
+
+// Order the types appear in, and how many slides in all
+const HERO_ORDER = ['Necklaces', 'Set', 'Rings', 'MS Lockets', 'Earrings', 'Bracelet', 'Bangles', 'Kanchain'];
+const HERO_SLIDES = 6;
+
+const luminance = (hex?: string) => {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return 1;
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** A deep version of the photo's own background, for the text panel beside it */
+const deepen = (hex: string, keep = 0.5) => {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * keep).toString(16).padStart(2, '0'));
+  return `#${ch.join('')}`;
+};
 
 // Categories shown in "Browse by piece", in display order. Each tile opens that
 // type's /jewellery page, and its count matches the designs listed there.
@@ -51,7 +68,7 @@ type Product = {
   isNewArrival?: boolean;
   metalType?: string;
 };
-type RawHero = { name: string; category: string; slug: { current: string }; image: SanityImage };
+type RawHero = { name: string; category: string; slug: string; image: SanityImage; w: number; h: number; tone?: string };
 
 export const revalidate = 60;
 
@@ -63,21 +80,30 @@ export const metadata = pageMeta({
 });
 
 export default async function Home() {
-  const [products, heroRaw]: [Product[], Record<string, RawHero[] | null>] = await Promise.all([
+  const [products, heroRaw]: [Product[], RawHero[]] = await Promise.all([
     client.fetch(catalogProductsQuery), // newest first
-    client.fetch(heroImagesQuery),
+    client.fetch(heroPhotosQuery),
   ]);
 
-  // ── Hero — per category, the recent piece whose photo best fits the arch.
-  // The hero is the showcase, so a category with no well-fitting photo sits this one out.
-  const heroImages = Object.values(heroRaw)
-    .map((list) => bestFit(list ?? [], (p) => p.image))
-    .filter((p): p is RawHero => !!p && fitOf(p.image) === 'cover')
+  // ── Hero — wide photos (at least 6:5) shot on a dark background, newest first,
+  // at most two of a kind, taken in HERO_ORDER so the slides vary
+  const wideDark = (heroRaw ?? []).filter((p) => p.slug && p.w / p.h >= 1.2 && luminance(p.tone) < 0.2);
+  const picked: RawHero[] = [];
+  for (let round = 0; round < 2 && picked.length < HERO_SLIDES; round++) {
+    for (const cat of HERO_ORDER) {
+      const next = wideDark.find((p) => p.category === cat && !picked.includes(p));
+      if (next && picked.filter((p) => p.category === cat).length === round) picked.push(next);
+      if (picked.length === HERO_SLIDES) break;
+    }
+  }
+  const heroImages = picked
     .map((p) => ({
-      ...frame(p.image, 960),
+      src: urlForImage(p.image)?.width(1600).fit('max').quality(85).auto('format').url() || '',
+      ratio: p.w / p.h,
+      tone: deepen(p.tone!, 0.42),
       name: p.name,
       category: p.category,
-      slug: p.slug?.current,
+      slug: p.slug,
       alt: productAlt({ name: p.name, category: p.category, alt: (p.image as { alt?: string })?.alt }),
     }))
     .filter((p) => p.src !== '');
