@@ -212,11 +212,11 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
         style={{ backgroundImage: JAALI, backgroundSize: '56px 56px', opacity: 0.5 }}
       />
 
-      {/* Windows — on phones the side windows run off the screen edges */}
+      {/* Windows — all three fully on screen at every size */}
       <div
         className={`relative mx-auto grid items-end ${
           trio
-            ? 'w-[128%] -translate-x-[10.9375%] grid-cols-[1fr_1.75fr_1fr] gap-4 sm:w-full sm:translate-x-0 sm:gap-6 lg:gap-7'
+            ? 'w-full grid-cols-[1fr_2fr_1fr] gap-2.5 sm:grid-cols-[1fr_1.75fr_1fr] sm:gap-6 lg:gap-7'
             : 'max-w-[360px] grid-cols-1'
         } lg:max-w-[min(100%,max(30rem,calc((100svh-15rem)*1.12)))]`}
       >
