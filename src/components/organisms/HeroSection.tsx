@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ASK_RATE_HREF, useMetalRateState } from '@/hooks/useMetalRates';
 import { shopInfo } from '@/data/shopInfo';
@@ -72,64 +72,88 @@ const rise = {
   show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE, delay: 0.55 + 0.1 * i } }),
 };
 
-// ── One photo, lifted into view ─────────────────────────────────────────────
-// The outer box moves up from below while the photo inside moves down by the same
-// amount, so the photo itself stays put and is uncovered from the bottom edge up.
-function Slide({
+// ── One photo layer ─────────────────────────────────────────────────────────
+// Every photo that has been on show (and the one coming next) stays mounted, so
+// an image is never re-created or pulled out mid-load; a slide change only swaps
+// which layer is on top.
+// The piece on show rises into view: the outer box moves up from below while the
+// photo inside moves down by the same amount, so the photo itself stays put and
+// is uncovered from the bottom edge up. The one it replaces waits underneath.
+type Role = 'current' | 'prev' | 'idle';
+
+function PhotoLayer({
   piece,
+  role,
   from,
   shown,
   delay,
   reduceMotion,
   priority,
-  onShown,
 }: {
   piece: HeroImage;
+  role: Role;
   /** 1: rises from below (next), -1: comes down from above (previous) */
   from: 1 | -1;
   shown: boolean;
   delay: number;
   reduceMotion: boolean;
   priority: boolean;
-  onShown?: () => void;
 }) {
   const off = `${from * 100}%`;
   const back = `${-from * 100}%`;
+  const isCurrent = role === 'current';
+  const shutter = { duration: 1.5, ease: HAND, delay };
+  const z = isCurrent ? 'z-[2]' : role === 'prev' ? 'z-[1]' : 'z-0';
+
+  const image = (
+    <Image
+      src={piece.src}
+      alt={isCurrent ? piece.alt || piece.name : ''}
+      fill
+      sizes="(min-width: 1024px) 66vw, 100vw"
+      loading="eager"
+      fetchPriority={priority ? 'high' : undefined}
+      quality={85}
+      className="object-cover"
+    />
+  );
+
+  if (reduceMotion) {
+    return (
+      <motion.div
+        aria-hidden={!isCurrent}
+        className={`absolute inset-0 ${z}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: role === 'idle' || (isCurrent && !shown) ? 0 : 1 }}
+        transition={{ duration: 0.8 }}
+      >
+        {image}
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
-      className="absolute inset-0 overflow-hidden"
-      {...(reduceMotion
-        ? { initial: { opacity: 0 }, animate: { opacity: shown ? 1 : 0 }, transition: { duration: 0.8 } }
-        : { initial: { y: off }, animate: { y: shown ? '0%' : off }, transition: { duration: 1.5, ease: HAND, delay } })}
-      onAnimationComplete={() => shown && onShown?.()}
+      aria-hidden={!isCurrent}
+      className={`absolute inset-0 overflow-hidden ${z} ${role === 'idle' ? 'opacity-0' : ''}`}
+      initial={isCurrent ? { y: off } : false}
+      animate={isCurrent ? (shown ? { y: [off, '0%'] } : { y: off }) : { y: '0%' }}
+      transition={shutter}
     >
       <motion.div
         className="absolute inset-0"
-        {...(reduceMotion
-          ? {}
-          : { initial: { y: back }, animate: { y: shown ? '0%' : back }, transition: { duration: 1.5, ease: HAND, delay } })}
+        initial={isCurrent ? { y: back } : false}
+        animate={isCurrent ? (shown ? { y: [back, '0%'] } : { y: back }) : { y: '0%' }}
+        transition={shutter}
       >
         {/* Arrives a little close and settles slowly while on show */}
         <motion.div
           className="absolute inset-0"
-          {...(reduceMotion
-            ? {}
-            : {
-                initial: { scale: 1.16 },
-                animate: { scale: shown ? 1.02 : 1.16 },
-                transition: { duration: SLIDE_MS / 1000 + 2, ease: [0.16, 1, 0.3, 1], delay },
-              })}
+          initial={isCurrent ? { scale: 1.16 } : false}
+          animate={isCurrent ? (shown ? { scale: [1.16, 1.02] } : { scale: 1.16 }) : {}}
+          transition={{ duration: SLIDE_MS / 1000 + 2, ease: [0.16, 1, 0.3, 1], delay }}
         >
-          <Image
-            src={piece.src}
-            alt={piece.alt || piece.name}
-            fill
-            sizes="(min-width: 1024px) 66vw, 100vw"
-            loading={priority ? 'eager' : undefined}
-            fetchPriority={priority ? 'high' : undefined}
-            quality={85}
-            className="object-cover"
-          />
+          {image}
         </motion.div>
       </motion.div>
     </motion.div>
@@ -145,8 +169,10 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
   const total = heroImages.length;
   const [current, setCurrent] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
-  // The photo being replaced stays underneath until the new one has fully risen over it
-  const [under, setUnder] = useState<number | null>(null);
+  // The photo being replaced stays underneath while the new one rises over it
+  const [prev, setPrev] = useState<number | null>(null);
+  // Photos that have been on show stay mounted (see PhotoLayer)
+  const [visited, setVisited] = useState<ReadonlySet<number>>(() => new Set([0]));
   const [hovered, setHovered] = useState(false);
   const touchX = useRef<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -156,19 +182,13 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
       if (total < 2) return;
       const next = ((i % total) + total) % total;
       if (next === current) return;
-      setUnder(current);
+      setPrev(current);
       setDir(d);
       setCurrent(next);
+      setVisited((v) => (v.has(next) ? v : new Set(v).add(next)));
     },
     [total, current],
   );
-
-  // Warm the cache with the next photo so the shutter never lifts on an empty frame
-  useEffect(() => {
-    if (total < 2) return;
-    const img = new window.Image();
-    img.src = heroImages[(current + 1) % total].src;
-  }, [current, total, heroImages]);
 
   // Scrolling away: the photo moves slower than the page, the words lift ahead of it
   const { scrollYProgress: p } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
@@ -218,24 +238,24 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
             touchX.current = null;
           }}
         >
-          <motion.div className="absolute inset-0" style={{ y: photoY }}>
-            {under !== null && under !== current && heroImages[under] && (
-              <div className="absolute inset-0">
-                <Image src={heroImages[under].src} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" quality={85} className="scale-[1.02] object-cover" />
-              </div>
-            )}
-            {item && (
-              <Slide
-                key={current}
-                piece={item}
-                from={dir}
-                shown={shown}
-                delay={under === null ? 0.15 : 0}
-                reduceMotion={reduceMotion}
-                priority={current === 0}
-                onShown={() => setUnder(null)}
-              />
-            )}
+          <motion.div className="absolute inset-0 isolate" style={{ y: photoY }}>
+            {heroImages.map((piece, i) => {
+              // Mount what has been seen, plus the next photo so it is loaded before its turn
+              const upNext = total > 1 && i === (current + 1) % total;
+              if (!visited.has(i) && !upNext) return null;
+              return (
+                <PhotoLayer
+                  key={piece.src}
+                  piece={piece}
+                  role={i === current ? 'current' : i === prev ? 'prev' : 'idle'}
+                  from={dir}
+                  shown={shown}
+                  delay={prev === null ? 0.15 : 0}
+                  reduceMotion={reduceMotion}
+                  priority={i === 0}
+                />
+              );
+            })}
           </motion.div>
 
           {/* The photo melts into the panel: to the left on desktop, downwards on phones */}
