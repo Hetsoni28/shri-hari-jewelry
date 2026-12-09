@@ -218,7 +218,7 @@ export default function HeroSection({ heroImages = [], productCount }: Props) {
           trio
             ? 'w-[128%] -translate-x-[10.9375%] grid-cols-[1fr_1.75fr_1fr] gap-4 sm:w-full sm:translate-x-0 sm:gap-6 lg:gap-7'
             : 'max-w-[360px] grid-cols-1'
-        } lg:max-w-[min(100%,calc((100svh-15rem)*1.12))]`}
+        } lg:max-w-[min(100%,max(30rem,calc((100svh-15rem)*1.12)))]`}
       >
         {trio && (
           <motion.div {...rise(1)} className="pb-[9%]">
