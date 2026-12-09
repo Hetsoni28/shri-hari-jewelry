@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import FramedImage, { type Fit } from '@/components/atoms/FramedImage';
+import ZoomStage from './ZoomStage';
 
 export type GalleryImage = {
   /** framed for the 4:5 display */
@@ -108,7 +109,7 @@ export default function ProductGallery({ images, name, isNew }: { images: Galler
               <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M11 8v6M8 11h6" />
             </svg>
             <span className="hidden lg:inline">Hover to zoom · click for full screen</span>
-            <span className="lg:hidden">Tap to view full screen</span>
+            <span className="lg:hidden">Tap to zoom</span>
           </span>
         </button>
       </motion.div>
@@ -162,8 +163,14 @@ export default function ProductGallery({ images, name, isNew }: { images: Galler
               </button>
             </div>
 
-            <div className="relative flex-1" onClick={() => setViewerOpen(false)}>
-              <Image src={image.full} alt={image.alt || name} fill sizes="100vw" className="object-contain p-4 sm:p-10" />
+            <div className="relative min-h-0 flex-1">
+              <ZoomStage resetKey={index} onSwipe={total > 1 ? (d) => go(index + d) : undefined}>
+                <Image src={image.full} alt={image.alt || name} fill sizes="(max-width: 1023px) 250vw, 100vw" draggable={false} className="object-contain p-4 sm:p-10" />
+              </ZoomStage>
+              <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-label text-[11px] text-[#6B6577]">
+                <span className="lg:hidden">Pinch or double-tap to zoom</span>
+                <span className="hidden lg:inline">Click or scroll to zoom · drag to move</span>
+              </p>
             </div>
 
             {total > 1 && (
