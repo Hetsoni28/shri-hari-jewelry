@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="28" viewBox="0 0 900 28" role="img" aria-label="divider">
+  <defs>
+    <linearGradient id="l" x1="0" x2="1">
+      <stop offset="0" stop-color="#C9A74D" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#C9A74D"/>
+      <stop offset="1" stop-color="#C9A74D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .line { transform-origin: 450px 14px; transform: scaleX(0); animation: grow 1.6s cubic-bezier(.7,0,.25,1) forwards; }
+    .gem { transform-box: fill-box; transform-origin: center; animation: spin 6s ease-in-out infinite; }
+    @keyframes grow { to { transform: scaleX(1); } }
+    @keyframes spin { 0%,70%,100% { transform: rotate(45deg) scale(1); } 80% { transform: rotate(225deg) scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) { .line, .gem { animation: none; transform: none; } .gem { transform: rotate(45deg); } }
+  </style>
+  <rect class="line" x="0" y="13.5" width="900" height="1" fill="url(#l)"/>
+  <rect class="gem" x="444" y="8" width="12" height="12" fill="#D9B65C"/>
+</svg>
