@@ -16,6 +16,8 @@ type Props = {
   ratio?: number;
   sizes: string;
   priority?: boolean;
+  /** on the first screen but not the main image: load now, at normal priority */
+  eager?: boolean;
   /** extra classes for the visible photo (e.g. hover zoom) */
   imgClassName?: string;
 };
@@ -28,10 +30,11 @@ const BOX: Record<Exclude<Fit, 'cover'>, string> = {
 };
 
 // Fills its (relative, sized) parent with a product photo without cutting the piece off.
-export default function FramedImage({ src, alt, fit = 'cover', ratio = 1, sizes, priority, imgClassName = '' }: Props) {
+export default function FramedImage({ src, alt, fit = 'cover', ratio = 1, sizes, priority, eager, imgClassName = '' }: Props) {
+  const loading = priority || eager ? 'eager' : undefined;
   if (fit === 'cover') {
     return (
-      <Image src={src} alt={alt} fill loading={priority ? "eager" : undefined} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={`object-cover ${imgClassName}`} />
+      <Image src={src} alt={alt} fill loading={loading} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={`object-cover ${imgClassName}`} />
     );
   }
 
@@ -40,7 +43,7 @@ export default function FramedImage({ src, alt, fit = 'cover', ratio = 1, sizes,
       {/* heavily blurred, so a tiny version is enough */}
       <Image src={src} alt="" aria-hidden="true" fill sizes="96px" className="scale-150 object-cover blur-3xl saturate-[0.85]" />
       <div className={`absolute ${BOX[fit]}`} style={{ aspectRatio: ratio }}>
-        <Image src={src} alt={alt} fill loading={priority ? "eager" : undefined} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={`object-cover ${imgClassName}`} />
+        <Image src={src} alt={alt} fill loading={loading} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={`object-cover ${imgClassName}`} />
       </div>
     </>
   );
