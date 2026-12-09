@@ -78,7 +78,7 @@ Here are my requirements:
 Could you please guide me on the next steps for a design consultation?
 
 Thank you! 😊
-— shriharijewellers.com`)}`}
+— sent from your website`)}`}
         target="_blank"
         rel="noopener noreferrer"
         whileHover={{ y: -2, transition: { duration: 0.25 } }}

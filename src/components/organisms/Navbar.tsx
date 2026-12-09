@@ -10,17 +10,17 @@ import { ASK_RATE_HREF, useMetalRateState } from '@/hooks/useMetalRates';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-// Values match the catalogue's URL filters
+// Pieces open their own page (/jewellery/<type>); metal and gender filter the catalogue
 const SHOP = {
   pieces: [
-    { label: 'Rings', href: '/catalog?category=rings' },
-    { label: 'Mala', href: '/catalog?category=mala' },
-    { label: 'Earrings', href: '/catalog?category=earrings' },
-    { label: 'Sets', href: '/catalog?category=set' },
-    { label: 'Necklaces', href: '/catalog?category=necklaces' },
-    { label: 'Mangalsutra', href: '/catalog?category=mangalsutra' },
-    { label: 'Bracelets', href: '/catalog?category=bracelet' },
-    { label: 'Pendants', href: '/catalog?category=pendants' },
+    { label: 'Rings', href: '/jewellery/rings' },
+    { label: 'Mala', href: '/jewellery/mala' },
+    { label: 'Earrings', href: '/jewellery/earrings' },
+    { label: 'Sets', href: '/jewellery/sets' },
+    { label: 'Necklaces', href: '/jewellery/necklaces' },
+    { label: 'Mangalsutra', href: '/jewellery/mangalsutra' },
+    { label: 'Bracelets', href: '/jewellery/bracelets' },
+    { label: 'Pendants', href: '/jewellery/pendants' },
   ],
   metals: [
     { label: 'Gold jewellery', href: '/catalog?metal=Gold' },
@@ -411,6 +411,7 @@ export default function Navbar() {
                     { href: '/', label: 'Home' },
                     { href: '/catalog', label: 'Full catalogue' },
                     { href: '/collections', label: 'Collections' },
+                    { href: '/faq', label: 'Questions & answers' },
                     { href: '/wishlist', label: `Wishlist${items.length ? ` (${items.length})` : ''}` },
                     { href: '/catalog-download', label: 'PDF catalogue' },
                     { href: '/contact', label: 'Visit us' },

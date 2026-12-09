@@ -13,7 +13,7 @@ export default function WhatsAppFloatingCTA() {
       href={`https://wa.me/${shopInfo.phone2.replace(/\D/g, '')}?text=${encodeURIComponent(
 `Namaste! 🙏
 
-I'm browsing *shriharijewellers.com* and would love some help finding the right jewelry.
+I'm browsing your website and would love some help finding the right jewelry.
 
 Could you please guide me?
 

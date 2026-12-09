@@ -11,6 +11,7 @@ import { frame } from '@/lib/framing';
 import { categoryKey, categoryLabel } from '@/lib/catalog';
 import { toCatalogItem, type CatalogProduct } from '@/lib/catalogItems';
 import { shopInfo } from '@/data/shopInfo';
+import { categoryPageFor } from '@/data/jewelleryCategories';
 import { SITE_NAME, SITE_URL, clip, jsonLd, pageMeta, productAlt } from '@/lib/seo';
 
 // export const revalidate = 60; // Removed to prevent aggressive caching
@@ -83,7 +84,8 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
 
   const key = categoryKey(product.category);
   const label = categoryLabel(key, product.category);
-  const url = `${SITE_URL}/catalog/${encodeURIComponent(product.slug)}`;
+  const typePage = categoryPageFor(key); // e.g. /jewellery/rings
+  const url =`${SITE_URL}/catalog/${encodeURIComponent(product.slug)}`;
 
   const images: GalleryImage[] = (product.images ?? []).map((img) => ({
     ...frame(img, 1100),
@@ -118,7 +120,12 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
       { '@type': 'ListItem', position: 2, name: 'Catalogue', item: `${SITE_URL}/catalog` },
-      { '@type': 'ListItem', position: 3, name: label, item: `${SITE_URL}/catalog?category=${encodeURIComponent(key)}` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: label,
+        item: typePage ? `${SITE_URL}/jewellery/${typePage.slug}` : `${SITE_URL}/catalog?category=${encodeURIComponent(key)}`,
+      },
       { '@type': 'ListItem', position: 4, name: product.name, item: url },
     ],
   };
@@ -169,7 +176,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
                 </h2>
               </div>
               <Link
-                href={`/catalog?category=${encodeURIComponent(key)}`}
+                href={typePage ? `/jewellery/${typePage.slug}` : `/catalog?category=${encodeURIComponent(key)}`}
                 className="group inline-flex shrink-0 items-center gap-2.5 self-start border-b border-[#C9A74D]/70 pb-1 font-label text-[13px] font-semibold text-[#1C1726] transition-colors hover:border-[#1C1726] sm:self-auto"
               >
                 View all {sameCategory.length + 1} {label.toLowerCase()}

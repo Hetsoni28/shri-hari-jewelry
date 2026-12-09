@@ -10,16 +10,16 @@ const WHATSAPP_HREF = `https://wa.me/${shopInfo.phone2.replace(/\D/g, '')}?text=
   'Namaste! I was looking at your website and would like to know more about your jewellery.',
 )}`;
 
-// Values match the catalogue's URL filters
+// Pieces open their own page (/jewellery/<type>); metal and gender filter the catalogue
 const SHOP = [
-  { label: 'Rings', href: '/catalog?category=rings' },
-  { label: 'Mala', href: '/catalog?category=mala' },
-  { label: 'Earrings', href: '/catalog?category=earrings' },
-  { label: 'Sets', href: '/catalog?category=set' },
-  { label: 'Necklaces', href: '/catalog?category=necklaces' },
-  { label: 'Mangalsutra', href: '/catalog?category=mangalsutra' },
-  { label: 'Bracelets', href: '/catalog?category=bracelet' },
-  { label: 'Pendants', href: '/catalog?category=pendants' },
+  { label: 'Rings', href: '/jewellery/rings' },
+  { label: 'Mala', href: '/jewellery/mala' },
+  { label: 'Earrings', href: '/jewellery/earrings' },
+  { label: 'Sets', href: '/jewellery/sets' },
+  { label: 'Necklaces', href: '/jewellery/necklaces' },
+  { label: 'Mangalsutra', href: '/jewellery/mangalsutra' },
+  { label: 'Bracelets', href: '/jewellery/bracelets' },
+  { label: 'Pendants', href: '/jewellery/pendants' },
 ];
 
 const EXPLORE = [
@@ -28,6 +28,7 @@ const EXPLORE = [
   { label: 'Silver jewellery', href: '/catalog?metal=Silver' },
   { label: 'Collections', href: '/collections' },
   { label: 'PDF catalogue', href: '/catalog-download' },
+  { label: 'Questions & answers', href: '/faq' },
   { label: 'Wishlist', href: '/wishlist' },
 ];
 

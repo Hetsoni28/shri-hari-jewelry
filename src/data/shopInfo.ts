@@ -4,7 +4,7 @@ export const shopInfo = {
   owner: "Soni Hardik Jayeshkumar",
   phone1: "+91 99781 01081",
   phone2: "+91 99243 26574",
-  email: "contact@shriharijewellers.com",
+  email: "info@shriharijewellers.com",
   siteUrl: "https://shri-hari-kappa.vercel.app",
   address: {
     line1: "Near Mahadev Temple",

@@ -11,6 +11,8 @@ import { catalogProductsQuery } from '@/sanity/queries';
 import { bestFit, fitOf, frame } from '@/lib/framing';
 import { jsonLd, pageMeta, productAlt } from '@/lib/seo';
 import { jewelryStoreLd, websiteLd } from '@/lib/storeLd';
+import { categoryKey } from '@/lib/catalog';
+import { categoryPageFor } from '@/data/jewelleryCategories';
 
 // Up to 6 recent pieces per category; the hero picks the one whose photo best fits its arch
 const heroImagesQuery = groq`{
@@ -26,9 +28,8 @@ const heroImagesQuery = groq`{
   "bali":         *[_type=="product" && category=="Bali"         && defined(images[0].asset)] | order(_createdAt desc)[0...6]{ name, category, slug, "image": images[0] },
 }`;
 
-// Categories shown in "Browse by piece", in display order. `value` is the exact
-// Sanity category the catalogue filter matches, so each tile's count equals what
-// the visitor sees after clicking it.
+// Categories shown in "Browse by piece", in display order. Each tile opens that
+// type's /jewellery page, and its count matches the designs listed there.
 const CATEGORY_TILES = [
   { value: 'Rings',       label: 'Rings' },
   { value: 'Mala',        label: 'Mala' },
@@ -93,11 +94,13 @@ export default async function Home() {
   };
 
   const categories: CategoryTile[] = CATEGORY_TILES.flatMap(({ value, label }) => {
-    const count = products.filter((p) => p.category === value).length;
-    const p = count > 0 ? take((x) => x.category === value) : undefined;
-    return p?.images?.[0]
-      ? [{ label, count, ...frame(p.images[0], 640), href: `/catalog?category=${encodeURIComponent(value)}` }]
-      : [];
+    const key = categoryKey(value);
+    const inCat = (x: Product) => categoryKey(x.category) === key; // "Bracelet" and "Bracelets" alike
+    const count = products.filter(inCat).length;
+    const p = count > 0 ? take(inCat) : undefined;
+    const page = categoryPageFor(key);
+    const href = page ? `/jewellery/${page.slug}` : `/catalog?category=${encodeURIComponent(key)}`;
+    return p?.images?.[0] ? [{ label, count, ...frame(p.images[0], 640), href }] : [];
   });
 
   const customOrder = take((p) => ['Set', 'Necklaces', 'Mangalsutra', 'Mala'].includes(p.category ?? ''));

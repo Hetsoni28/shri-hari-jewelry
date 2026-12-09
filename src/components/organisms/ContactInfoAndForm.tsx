@@ -50,8 +50,8 @@ export default function ContactInfoAndForm() {
                     <span className="block font-medium text-[var(--color-primary)]">Inquiries: <a href={`tel:${shopInfo.phone2.replace(/\s+/g, '')}`} className="font-light text-[var(--color-neutral)] hover:text-[var(--color-tertiary)] transition-colors inline-block py-2 tap-target">{shopInfo.phone2}</a></span>
                   </p>
                   
-                  <a href="mailto:info@shriharijewellers.com" className="block mt-4 text-[11px] font-bold text-[var(--color-neutral)] uppercase tracking-wider hover:text-[var(--color-tertiary)] transition-colors">
-                    info@shriharijewellers.com
+                  <a href={`mailto:${shopInfo.email}`} className="block mt-4 text-[11px] font-bold text-[var(--color-neutral)] uppercase tracking-wider hover:text-[var(--color-tertiary)] transition-colors">
+                    {shopInfo.email}
                   </a>
 
                   <a href={`https://wa.me/${shopInfo.phone2.replace(/\D/g, '')}?text=${encodeURIComponent(

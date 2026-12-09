@@ -21,8 +21,10 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    'jewellers in Mogar', 'jewellery shop Anand', 'gold jewellery Anand', 'BIS hallmarked gold',
-    'gold mangalsutra', 'gold mala', 'silver jewellery', 'custom jewellery Gujarat', 'Shri Hari Jewellers Padrawala',
+    'Shri Hari Jewellers', 'Shri Hari Jewellers Padrawala', 'શ્રી હરિ જ્વેલર્સ', 'jewellers in Mogar', 'jewellery shop in Mogar',
+    'jewellers in Anand', 'gold jewellery shop Anand', 'BIS hallmarked gold jewellery Anand', '22KT gold jewellery Gujarat',
+    'gold rings Anand', 'gold mala', 'gold mangalsutra', 'gold earrings', 'bridal jewellery sets Anand',
+    'silver jewellery Anand', 'custom gold jewellery Gujarat', 'today gold rate Mogar', 'સોનાના દાગીના', 'સોની મોગર',
   ],
   authors: [{ name: shopInfo.owner }],
   creator: SITE_NAME,

@@ -43,7 +43,7 @@ Could you please share the price and availability?
 I'd also love to see it in person if possible.
 
 Thank you! 😊
-— shriharijewellers.com`)}`, '_blank')}
+— sent from your website`)}`, '_blank')}
         />
       ))}
     </div>

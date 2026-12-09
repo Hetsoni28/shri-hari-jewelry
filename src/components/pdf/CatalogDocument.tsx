@@ -1,6 +1,7 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet, Image, Font } from '@react-pdf/renderer';
 import { CatalogProduct } from '../molecules/DownloadPdfButton';
+import { SITE_URL } from '@/lib/seo';
 
 // Register Gujarati fonts for proper rendering of the brand name
 Font.register({
@@ -327,7 +328,7 @@ export default function CatalogDocument({ title, subtitle, products }: CatalogDo
             {/* Page Footer */}
             <View style={styles.footerInner}>
               <Text style={styles.footerInnerText}>WhatsApp: +91 99781 01081</Text>
-              <Text style={styles.footerInnerText}>www.shriharijewellers.com</Text>
+              <Text style={styles.footerInnerText}>{SITE_URL.replace(/^https?:\/\//, '')}</Text>
             </View>
           </Page>
         );
